@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ticketStore, toApiError } from '../api/client';
+import { isValidUuid, ticketStore, toApiError } from '../api/client';
 import { createTicket, getTicket } from '../api/tickets';
 import Button from '../components/Button';
 import ErrorBanner from '../components/ErrorBanner';
@@ -76,7 +76,7 @@ function SideInfoPanel({ nowServing, isOffline, hasTicket }) {
             <LiveDot offline={isOffline} />
           ) : (
             <span className="muted" style={{ fontSize: 12 }}>
-              Live · 4s poll
+              Live updates
             </span>
           )}
         </div>
@@ -346,17 +346,25 @@ export default function CustomerPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [ticketId, setTicketId] = useState(() => {
     const fromUrl = searchParams.get('ticket');
-    if (fromUrl) {
+    if (fromUrl && isValidUuid(fromUrl)) {
       ticketStore.set(fromUrl);
       return fromUrl;
     }
     return ticketStore.get();
   });
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(() => {
+    const fromUrl = searchParams.get('ticket');
+    return fromUrl && !isValidUuid(fromUrl)
+      ? 'Your previous ticket is no longer available.'
+      : '';
+  });
 
   useEffect(() => {
-    if (ticketId && searchParams.get('ticket') !== ticketId) {
+    const fromUrl = searchParams.get('ticket');
+    if (ticketId && fromUrl !== ticketId) {
       setSearchParams({ ticket: ticketId }, { replace: true });
+    } else if (!ticketId && fromUrl && !isValidUuid(fromUrl)) {
+      setSearchParams({}, { replace: true });
     }
   }, [ticketId, searchParams, setSearchParams]);
 
@@ -390,9 +398,6 @@ export default function CustomerPage() {
             </Link>
             <span className="topbar__sub">Service Center · Counter 1</span>
           </div>
-          <Link to="/staff/login" className="nav-link">
-            Staff portal →
-          </Link>
         </div>
       </header>
 

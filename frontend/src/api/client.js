@@ -3,6 +3,11 @@ import axios from 'axios';
 const TOKEN_KEY = 'queue.staffToken';
 const USER_KEY = 'queue.staffUser';
 const TICKET_KEY = 'queue.ticketId';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isValidUuid(value) {
+  return typeof value === 'string' && UUID_RE.test(value);
+}
 
 function safeGet(key) {
   try {
@@ -52,8 +57,19 @@ export const userStore = {
 };
 
 export const ticketStore = {
-  get: () => safeGet(TICKET_KEY),
-  set: (id) => safeSet(TICKET_KEY, String(id)),
+  get: () => {
+    const val = safeGet(TICKET_KEY);
+    if (val && !isValidUuid(val)) {
+      safeRemove(TICKET_KEY);
+      return null;
+    }
+    return val;
+  },
+  set: (id) => {
+    if (isValidUuid(id)) {
+      safeSet(TICKET_KEY, id);
+    }
+  },
   clear: () => safeRemove(TICKET_KEY),
 };
 

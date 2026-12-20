@@ -7,7 +7,7 @@ export const createTicket = (customer_name) =>
   client.post('/tickets', { customer_name }).then(unwrap);
 
 export const getTicket = (id, signal) =>
-  client.get(`/tickets/${id}`, { signal }).then(unwrap);
+  client.get(`/tickets/${encodeURIComponent(id)}`, { signal }).then(unwrap);
 
 // Staff
 export const login = (email, password) =>
@@ -26,7 +26,7 @@ export const callNext = () =>
   client.post('/staff/tickets/call-next').then(unwrap);
 
 export const completeTicket = (id) =>
-  client.post(`/staff/tickets/${id}/complete`).then(unwrap);
+  client.post(`/staff/tickets/${encodeURIComponent(id)}/complete`).then(unwrap);
 
 export const skipTicket = (id) =>
-  client.post(`/staff/tickets/${id}/skip`).then(unwrap);
+  client.post(`/staff/tickets/${encodeURIComponent(id)}/skip`).then(unwrap);

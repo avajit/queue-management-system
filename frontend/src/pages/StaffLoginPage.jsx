@@ -88,11 +88,11 @@ export default function StaffLoginPage() {
               </div>
               <div className="side-step">
                 <span className="side-step__num">2</span>
-                <span>Automatic 4-second live polling</span>
+                <span>Automatic live queue updates</span>
               </div>
               <div className="side-step">
                 <span className="side-step__num">3</span>
-                <span>Protected with Sanctum tokens</span>
+                <span>Authorized staff access only</span>
               </div>
             </div>
           </div>
