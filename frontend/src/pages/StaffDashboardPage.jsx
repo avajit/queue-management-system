@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { tokenStore, toApiError } from '../api/client';
 import { callNext, completeTicket, getStaffTickets, logout, skipTicket } from '../api/tickets';
 import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
 import ErrorBanner from '../components/ErrorBanner';
+import { QueueLogoIcon, SearchIcon } from '../components/Icons';
 import LiveDot from '../components/LiveDot';
 import Skeleton from '../components/Skeleton';
 import Tabs from '../components/Tabs';
@@ -15,6 +17,7 @@ import { formatTime } from '../utils/format';
 export default function StaffDashboardPage() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('waiting');
+  const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(null);
   const [banner, setBanner] = useState(null);
 
@@ -67,7 +70,16 @@ export default function StaffDashboardPage() {
     { id: 'skipped', label: 'Skipped', count: counts.skipped },
   ];
 
-  const activeList = groups[activeTab] ?? [];
+  const rawList = groups[activeTab] ?? [];
+  const query = search.trim().toLowerCase();
+  const activeList = query
+    ? rawList.filter(
+        (t) =>
+          t.customer_name.toLowerCase().includes(query) ||
+          String(t.ticket_number).includes(query.replace(/^#/, '')),
+      )
+    : rawList;
+
   const emptyMessages = {
     waiting: 'No one is waiting.',
     completed: 'Nothing completed yet.',
@@ -78,8 +90,19 @@ export default function StaffDashboardPage() {
     <>
       <header className="topbar">
         <div className="topbar__inner">
-          <span className="brand">Queue</span>
+          <div className="topbar__left">
+            <Link to="/staff" className="brand">
+              <span className="brand__icon">
+                <QueueLogoIcon />
+              </span>
+              <span>Queue</span>
+            </Link>
+            <span className="topbar__sub">Staff · Counter 1</span>
+          </div>
           <div className="topbar__right">
+            <Link to="/" className="nav-link">
+              Customer view
+            </Link>
             <LiveDot offline={isReconnecting} />
             <Button
               variant="secondary"
@@ -100,6 +123,25 @@ export default function StaffDashboardPage() {
           message={banner?.message}
           onDismiss={() => setBanner(null)}
         />
+
+        <section className="stats-strip" aria-label="Queue summary">
+          <div className="stat-tile">
+            <span className="stat-tile__label">Serving</span>
+            <span className="stat-tile__value num">{counts.serving}</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-tile__label">Waiting</span>
+            <span className="stat-tile__value num">{counts.waiting}</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-tile__label">Completed</span>
+            <span className="stat-tile__value num">{counts.completed}</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-tile__label">Skipped</span>
+            <span className="stat-tile__value num">{counts.skipped}</span>
+          </div>
+        </section>
 
         {isLoading && !data ? (
           <div className="hero-grid">
@@ -185,7 +227,22 @@ export default function StaffDashboardPage() {
         )}
 
         <section className="stack">
-          <Tabs tabs={tabs} active={activeTab} onChange={setActiveTab} />
+          <div className="search-bar">
+            <Tabs tabs={tabs} active={activeTab} onChange={setActiveTab} />
+            <div className="search-wrap">
+              <span className="search-wrap__icon">
+                <SearchIcon />
+              </span>
+              <input
+                type="search"
+                className="input"
+                aria-label="Filter tickets by name or number"
+                placeholder="Filter by name or #"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </div>
 
           <div
             role="tabpanel"
@@ -201,7 +258,9 @@ export default function StaffDashboardPage() {
               </div>
             ) : activeList.length === 0 ? (
               <div className="list">
-                <EmptyState message={emptyMessages[activeTab]} />
+                <EmptyState
+                  message={query ? 'No matching tickets.' : emptyMessages[activeTab]}
+                />
               </div>
             ) : (
               <>
@@ -220,7 +279,7 @@ export default function StaffDashboardPage() {
                     />
                   ))}
                 </div>
-                {activeTab !== 'waiting' && counts[activeTab] > activeList.length && (
+                {activeTab !== 'waiting' && counts[activeTab] > rawList.length && (
                   <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>
                     Showing the most recent 50.
                   </p>

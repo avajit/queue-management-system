@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { tokenStore, toApiError } from '../api/client';
 import { login } from '../api/tickets';
 import Button from '../components/Button';
 import ErrorBanner from '../components/ErrorBanner';
+import { QueueLogoIcon } from '../components/Icons';
 
 export default function StaffLoginPage() {
   const navigate = useNavigate();
@@ -42,12 +43,30 @@ export default function StaffLoginPage() {
   }
 
   return (
-    <main className="center-page">
-      <div className="card card--auth stack">
-        <div>
-          <p className="label">Queue</p>
-          <h1 className="title" style={{ marginTop: 4 }}>Staff sign in</h1>
+    <div className="page-shell">
+      <header className="topbar">
+        <div className="topbar__inner">
+          <div className="topbar__left">
+            <Link to="/" className="brand">
+              <span className="brand__icon">
+                <QueueLogoIcon />
+              </span>
+              <span>Queue</span>
+            </Link>
+            <span className="topbar__sub">Service Center · Counter 1</span>
+          </div>
+          <Link to="/" className="nav-link">
+            ← Customer page
+          </Link>
         </div>
+      </header>
+
+      <main className="page-shell__body">
+        <div className="card card--auth stack">
+          <div>
+            <p className="label">Staff Portal</p>
+            <h1 className="title" style={{ marginTop: 4 }}>Staff sign in</h1>
+          </div>
 
         <ErrorBanner tone="error" message={bannerError} onDismiss={() => setBannerError('')} />
 
@@ -103,7 +122,8 @@ export default function StaffLoginPage() {
             {submitting ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
-      </div>
-    </main>
+        </div>
+      </main>
+    </div>
   );
 }

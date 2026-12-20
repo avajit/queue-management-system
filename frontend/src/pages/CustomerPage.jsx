@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ticketStore, toApiError } from '../api/client';
 import { createTicket, getTicket } from '../api/tickets';
 import Button from '../components/Button';
 import ErrorBanner from '../components/ErrorBanner';
+import { CheckIcon, CopyIcon, QueueLogoIcon } from '../components/Icons';
 import LiveDot from '../components/LiveDot';
 import Skeleton from '../components/Skeleton';
 import StatusPill from '../components/StatusPill';
 import { usePolling } from '../hooks/usePolling';
-import { ordinal } from '../utils/format';
+import { formatTime, ordinal } from '../utils/format';
 
 function statusCopy(status, ahead) {
   switch (status) {
@@ -23,6 +24,43 @@ function statusCopy(status, ahead) {
     default:
       return '';
   }
+}
+
+function TicketStepper({ status }) {
+  const step1 = 'done';
+  const step2 =
+    status === 'waiting'
+      ? 'active'
+      : status === 'skipped'
+        ? 'skipped'
+        : 'done';
+  const step3 =
+    status === 'serving'
+      ? 'active'
+      : status === 'completed'
+        ? 'done'
+        : status === 'skipped'
+          ? 'skipped'
+          : '';
+
+  const finalLabel = status === 'skipped' ? 'Skipped' : status === 'completed' ? 'Done' : 'Counter';
+
+  return (
+    <div className="stepper" aria-label="Ticket progress">
+      <div className={`step step--${step1}`}>
+        <div className="step__bar" />
+        <span className="step__label">Issued</span>
+      </div>
+      <div className={`step step--${step2}`}>
+        <div className="step__bar" />
+        <span className="step__label">In Queue</span>
+      </div>
+      <div className={`step ${step3 ? `step--${step3}` : ''}`}>
+        <div className="step__bar" />
+        <span className="step__label">{finalLabel}</span>
+      </div>
+    </div>
+  );
 }
 
 function TakeTicketForm({ notice, onDismissNotice, onCreated }) {
@@ -61,7 +99,7 @@ function TakeTicketForm({ notice, onDismissNotice, onCreated }) {
   return (
     <div className="card card--narrow stack">
       <div>
-        <p className="label">Service Center Queue</p>
+        <p className="label">Service Center · Counter 1</p>
         <h1 className="title" style={{ marginTop: 4 }}>Get a ticket</h1>
       </div>
 
@@ -101,7 +139,7 @@ function TakeTicketForm({ notice, onDismissNotice, onCreated }) {
       </form>
 
       <p className="muted" style={{ fontSize: 13 }}>
-        No account needed. Keep this page open for live updates.
+        No account needed. Your status updates automatically every few seconds.
       </p>
     </div>
   );
@@ -109,10 +147,13 @@ function TakeTicketForm({ notice, onDismissNotice, onCreated }) {
 
 function TicketView({ id, onReset }) {
   const [stopped, setStopped] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
 
   const { data, error, isLoading, isReconnecting } = usePolling(
     async (signal) => {
       const res = await getTicket(id, signal);
+      setLastUpdated(new Date().toISOString());
       if (res.data.status === 'completed' || res.data.status === 'skipped') {
         setStopped(true);
       }
@@ -126,6 +167,16 @@ function TicketView({ id, onReset }) {
       onReset('Your previous ticket is no longer available.');
     }
   }, [error, onReset]);
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard may be blocked in insecure contexts
+    }
+  }
 
   const ticket = data?.data;
   const meta = data?.meta;
@@ -165,8 +216,10 @@ function TicketView({ id, onReset }) {
           #{ticket.ticket_number}
         </div>
         <p className="muted" style={{ marginTop: 6, fontWeight: 500 }}>
-          {ticket.customer_name}
+          {ticket.customer_name} · Taken at <span className="num">{formatTime(ticket.created_at)}</span>
         </p>
+
+        <TicketStepper status={ticket.status} />
 
         <hr className="divider" />
 
@@ -182,15 +235,20 @@ function TicketView({ id, onReset }) {
 
           {nowServing !== null && nowServing !== undefined && !isServing && (
             <p className="muted num" style={{ fontSize: 14 }}>
-              Now serving #{nowServing}
+              Now serving <strong>#{nowServing}</strong> at Counter 1
             </p>
           )}
 
           <p style={{ fontWeight: 500 }}>{statusCopy(ticket.status, ahead)}</p>
 
-          {isFinal && (
+          {isFinal ? (
             <Button variant="primary" block onClick={() => onReset('')}>
               Take a new ticket
+            </Button>
+          ) : (
+            <Button variant="secondary" size="small" onClick={handleCopyLink}>
+              {copied ? <CheckIcon /> : <CopyIcon />}
+              <span>{copied ? 'Link copied' : 'Copy ticket link'}</span>
             </Button>
           )}
         </div>
@@ -199,6 +257,7 @@ function TicketView({ id, onReset }) {
       {!isFinal && (
         <div className="card__footer-note">
           <LiveDot offline={isReconnecting} />
+          {lastUpdated && <span className="num">Updated {formatTime(lastUpdated)}</span>}
         </div>
       )}
     </div>
@@ -232,16 +291,35 @@ export default function CustomerPage() {
   }
 
   return (
-    <main className="center-page">
-      {ticketId ? (
-        <TicketView key={ticketId} id={ticketId} onReset={handleReset} />
-      ) : (
-        <TakeTicketForm
-          notice={notice}
-          onDismissNotice={() => setNotice('')}
-          onCreated={handleCreated}
-        />
-      )}
-    </main>
+    <div className="page-shell">
+      <header className="topbar">
+        <div className="topbar__inner">
+          <div className="topbar__left">
+            <Link to="/" className="brand">
+              <span className="brand__icon">
+                <QueueLogoIcon />
+              </span>
+              <span>Queue</span>
+            </Link>
+            <span className="topbar__sub">Service Center · Counter 1</span>
+          </div>
+          <Link to="/staff/login" className="nav-link">
+            Staff portal →
+          </Link>
+        </div>
+      </header>
+
+      <main className="page-shell__body">
+        {ticketId ? (
+          <TicketView key={ticketId} id={ticketId} onReset={handleReset} />
+        ) : (
+          <TakeTicketForm
+            notice={notice}
+            onDismissNotice={() => setNotice('')}
+            onCreated={handleCreated}
+          />
+        )}
+      </main>
+    </div>
   );
 }
