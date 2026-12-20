@@ -9,6 +9,7 @@ use App\Exceptions\EmptyQueueException;
 use App\Exceptions\InvalidTicketTransitionException;
 use App\Exceptions\ServingTicketExistsException;
 use App\Models\Ticket;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -114,7 +115,7 @@ class TicketService
 
     /**
      * @return array{
-     *     groups: array<string, Ticket|\Illuminate\Database\Eloquent\Collection<int, Ticket>|null>,
+     *     groups: array<string, Ticket|Collection<int, Ticket>|null>,
      *     counts: array{waiting: int, serving: int, completed: int, skipped: int}
      * }
      */

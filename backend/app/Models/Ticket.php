@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 class Ticket extends Model
 {
     use HasUuids;
+
     /** @var list<string> */
     protected $fillable = [
         'ticket_number',
