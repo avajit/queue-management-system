@@ -149,7 +149,7 @@ class TicketService
             $groups['completed'] = Ticket::query()
                 ->where('status', TicketStatus::Completed)
                 ->orderByDesc('finished_at')
-                ->orderByDesc('id')
+                ->orderByDesc('ticket_number')
                 ->limit(self::HISTORY_LIMIT)
                 ->get();
         }
@@ -158,7 +158,7 @@ class TicketService
             $groups['skipped'] = Ticket::query()
                 ->where('status', TicketStatus::Skipped)
                 ->orderByDesc('finished_at')
-                ->orderByDesc('id')
+                ->orderByDesc('ticket_number')
                 ->limit(self::HISTORY_LIMIT)
                 ->get();
         }

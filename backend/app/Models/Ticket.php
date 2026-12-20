@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\TicketStatus;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 class Ticket extends Model
 {
+    use HasUuids;
     /** @var list<string> */
     protected $fillable = [
         'ticket_number',

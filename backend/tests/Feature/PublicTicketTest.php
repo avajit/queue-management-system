@@ -104,7 +104,11 @@ class PublicTicketTest extends TestCase
 
     public function test_show_unknown_ticket_returns_404_json(): void
     {
-        $this->getJson('/api/tickets/999999')
+        $this->getJson('/api/tickets/00000000-0000-0000-0000-000000000000')
+            ->assertNotFound()
+            ->assertHeader('content-type', 'application/json');
+
+        $this->getJson('/api/tickets/not-a-uuid')
             ->assertNotFound()
             ->assertHeader('content-type', 'application/json');
     }

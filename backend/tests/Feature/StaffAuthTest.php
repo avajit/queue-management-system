@@ -71,9 +71,11 @@ class StaffAuthTest extends TestCase
 
     public function test_staff_endpoints_require_authentication_with_json_401(): void
     {
+        $missingUuid = '00000000-0000-0000-0000-000000000000';
+
         $this->getJson('/api/staff/tickets')->assertUnauthorized();
         $this->postJson('/api/staff/tickets/call-next')->assertUnauthorized();
-        $this->postJson('/api/staff/tickets/1/complete')->assertUnauthorized();
-        $this->postJson('/api/staff/tickets/1/skip')->assertUnauthorized();
+        $this->postJson("/api/staff/tickets/{$missingUuid}/complete")->assertUnauthorized();
+        $this->postJson("/api/staff/tickets/{$missingUuid}/skip")->assertUnauthorized();
     }
 }

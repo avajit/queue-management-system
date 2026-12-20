@@ -15,7 +15,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tickets', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
             $table->unsignedInteger('ticket_number')->unique();
             $table->string('customer_name', 100);
             $table->string('status', 20)->default('waiting');
