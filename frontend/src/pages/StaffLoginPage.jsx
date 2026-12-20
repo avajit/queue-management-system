@@ -61,67 +61,104 @@ export default function StaffLoginPage() {
         </div>
       </header>
 
-      <main className="page-shell__body">
-        <div className="card card--auth stack">
-          <div>
-            <p className="label">Staff Portal</p>
-            <h1 className="title" style={{ marginTop: 4 }}>Staff sign in</h1>
+      <main className="page-shell__body page-shell__body--center">
+        <div className="login-split">
+          <div className="login-split__brand">
+            <div>
+              <div className="brand">
+                <span className="brand__icon brand__icon--solid">
+                  <QueueLogoIcon />
+                </span>
+                <span>Queue</span>
+              </div>
+              <h2 className="title" style={{ marginTop: 24 }}>
+                Counter 1 Operations
+              </h2>
+              <p className="subtitle" style={{ marginTop: 8, lineHeight: 1.6 }}>
+                Manage waiting customers, call the next ticket, and keep the live display in sync
+                automatically.
+              </p>
+            </div>
+
+            <div className="side-steps">
+              <div className="side-step">
+                <span className="side-step__num">1</span>
+                <span>One customer served at a time</span>
+              </div>
+              <div className="side-step">
+                <span className="side-step__num">2</span>
+                <span>Automatic 4-second live polling</span>
+              </div>
+              <div className="side-step">
+                <span className="side-step__num">3</span>
+                <span>Protected with Sanctum tokens</span>
+              </div>
+            </div>
           </div>
 
-        <ErrorBanner tone="error" message={bannerError} onDismiss={() => setBannerError('')} />
+          <div className="login-split__form stack">
+            <div>
+              <p className="label">Staff Portal</p>
+              <h1 className="title" style={{ marginTop: 4 }}>
+                Sign in
+              </h1>
+            </div>
 
-        <form className="stack" onSubmit={handleSubmit} noValidate>
-          <div className="field">
-            <label htmlFor="staff-email">Email</label>
-            <input
-              id="staff-email"
-              name="email"
-              type="email"
-              className="input"
-              value={email}
-              autoFocus
-              autoComplete="email"
-              aria-invalid={Boolean(fieldErrors.email)}
-              aria-describedby={fieldErrors.email ? 'staff-email-error' : undefined}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: '' }));
-              }}
-            />
-            {fieldErrors.email && (
-              <span id="staff-email-error" className="field-error">
-                {fieldErrors.email}
-              </span>
-            )}
+            <ErrorBanner tone="error" message={bannerError} onDismiss={() => setBannerError('')} />
+
+            <form className="stack" onSubmit={handleSubmit} noValidate>
+              <div className="field">
+                <label htmlFor="staff-email">Email</label>
+                <input
+                  id="staff-email"
+                  name="email"
+                  type="email"
+                  className="input"
+                  value={email}
+                  autoFocus
+                  autoComplete="email"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'staff-email-error' : undefined}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: '' }));
+                  }}
+                />
+                {fieldErrors.email && (
+                  <span id="staff-email-error" className="field-error">
+                    {fieldErrors.email}
+                  </span>
+                )}
+              </div>
+
+              <div className="field">
+                <label htmlFor="staff-password">Password</label>
+                <input
+                  id="staff-password"
+                  name="password"
+                  type="password"
+                  className="input"
+                  value={password}
+                  autoComplete="current-password"
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'staff-password-error' : undefined}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
+                  }}
+                />
+                {fieldErrors.password && (
+                  <span id="staff-password-error" className="field-error">
+                    {fieldErrors.password}
+                  </span>
+                )}
+              </div>
+
+              <Button type="submit" block loading={submitting}>
+                {submitting ? 'Signing in…' : 'Sign in to dashboard'}
+              </Button>
+            </form>
           </div>
-
-          <div className="field">
-            <label htmlFor="staff-password">Password</label>
-            <input
-              id="staff-password"
-              name="password"
-              type="password"
-              className="input"
-              value={password}
-              autoComplete="current-password"
-              aria-invalid={Boolean(fieldErrors.password)}
-              aria-describedby={fieldErrors.password ? 'staff-password-error' : undefined}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
-              }}
-            />
-            {fieldErrors.password && (
-              <span id="staff-password-error" className="field-error">
-                {fieldErrors.password}
-              </span>
-            )}
-          </div>
-
-          <Button type="submit" block loading={submitting}>
-            {submitting ? 'Signing in…' : 'Sign in'}
-          </Button>
-        </form>
         </div>
       </main>
     </div>

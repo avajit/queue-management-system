@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { tokenStore, toApiError } from '../api/client';
 import { callNext, completeTicket, getStaffTickets, logout, skipTicket } from '../api/tickets';
 import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
 import ErrorBanner from '../components/ErrorBanner';
-import { QueueLogoIcon, SearchIcon } from '../components/Icons';
+import { CheckIcon, QueueLogoIcon, SearchIcon } from '../components/Icons';
 import LiveDot from '../components/LiveDot';
 import Skeleton from '../components/Skeleton';
+import StatusPill from '../components/StatusPill';
 import Tabs from '../components/Tabs';
 import TicketRow from '../components/TicketRow';
 import { usePolling } from '../hooks/usePolling';
-import { formatTime } from '../utils/format';
+import { formatTime, initials } from '../utils/format';
 
 export default function StaffDashboardPage() {
   const navigate = useNavigate();
@@ -86,6 +86,13 @@ export default function StaffDashboardPage() {
     skipped: 'No skipped tickets.',
   };
 
+  const kpis = [
+    { key: 'serving', label: 'Serving', dot: 'dot--serving' },
+    { key: 'waiting', label: 'Waiting', dot: 'dot--waiting' },
+    { key: 'completed', label: 'Completed', dot: 'dot--completed' },
+    { key: 'skipped', label: 'Skipped', dot: 'dot--skipped' },
+  ];
+
   return (
     <>
       <header className="topbar">
@@ -97,13 +104,13 @@ export default function StaffDashboardPage() {
               </span>
               <span>Queue</span>
             </Link>
-            <span className="topbar__sub">Staff · Counter 1</span>
+            <span className="topbar__sub">Staff Console · Counter 1</span>
           </div>
           <div className="topbar__right">
+            <LiveDot offline={isReconnecting} />
             <Link to="/" className="nav-link">
               Customer view
             </Link>
-            <LiveDot offline={isReconnecting} />
             <Button
               variant="secondary"
               size="small"
@@ -124,59 +131,55 @@ export default function StaffDashboardPage() {
           onDismiss={() => setBanner(null)}
         />
 
-        <section className="stats-strip" aria-label="Queue summary">
-          <div className="stat-tile">
-            <span className="stat-tile__label">Serving</span>
-            <span className="stat-tile__value num">{counts.serving}</span>
-          </div>
-          <div className="stat-tile">
-            <span className="stat-tile__label">Waiting</span>
-            <span className="stat-tile__value num">{counts.waiting}</span>
-          </div>
-          <div className="stat-tile">
-            <span className="stat-tile__label">Completed</span>
-            <span className="stat-tile__value num">{counts.completed}</span>
-          </div>
-          <div className="stat-tile">
-            <span className="stat-tile__label">Skipped</span>
-            <span className="stat-tile__value num">{counts.skipped}</span>
-          </div>
+        <section className="kpi-strip" aria-label="Queue summary">
+          {kpis.map((k) => (
+            <div key={k.key} className="kpi-tile">
+              <div className="kpi-tile__top">
+                <span className={`dot ${k.dot}`} aria-hidden="true" />
+                <span>{k.label}</span>
+              </div>
+              <div className="kpi-tile__value num">{counts[k.key]}</div>
+            </div>
+          ))}
         </section>
 
         {isLoading && !data ? (
           <div className="hero-grid">
-            <div className="card stack">
-              <Skeleton height={14} width="30%" />
-              <Skeleton height={36} width="55%" />
+            <div className="card hero-card">
+              <Skeleton height={14} width="35%" />
+              <Skeleton height={48} width="55%" />
               <Skeleton height={44} width="45%" />
             </div>
-            <div className="card stack">
-              <Skeleton height={14} width="30%" />
-              <Skeleton height={28} width="50%" />
+            <div className="card hero-card">
+              <Skeleton height={14} width="40%" />
+              <Skeleton height={40} width="70%" />
               <Skeleton height={44} width="100%" />
             </div>
           </div>
         ) : (
           <div className="hero-grid">
-            <section className={`card hero-card ${serving ? 'card--highlight' : ''}`}>
-              <div className="stack">
-                <span className="label">Now Serving</span>
-                {serving ? (
-                  <>
+            {serving ? (
+              <section className="card hero-card card--highlight">
+                <div className="hero-card__top">
+                  <div>
+                    <div className="hero-card__title-row">
+                      <span className="label label--serving">Now Serving · Counter 1</span>
+                      <StatusPill status="serving" />
+                    </div>
                     <div className="hero-card__ticket">
                       <span className="hero-card__num num">#{serving.ticket_number}</span>
                       <span className="hero-card__name">{serving.customer_name}</span>
                     </div>
-                    <p className="muted num" style={{ fontSize: 13 }}>
-                      Called at {formatTime(serving.called_at)}
+                    <p className="muted num" style={{ fontSize: 13, marginTop: 8 }}>
+                      Called at {formatTime(serving.called_at)} · Issued{' '}
+                      {formatTime(serving.created_at)}
                     </p>
-                  </>
-                ) : (
-                  <p className="muted">No one is being served.</p>
-                )}
-              </div>
+                  </div>
+                  <span className="avatar avatar--lg" aria-hidden="true">
+                    {initials(serving.customer_name)}
+                  </span>
+                </div>
 
-              {serving && (
                 <div className="actions">
                   <Button
                     variant="primary"
@@ -184,7 +187,8 @@ export default function StaffDashboardPage() {
                     disabled={Boolean(busy)}
                     onClick={() => run('complete', () => completeTicket(serving.id))}
                   >
-                    {busy === 'complete' ? 'Completing…' : 'Complete'}
+                    {busy !== 'complete' && <CheckIcon />}
+                    <span>{busy === 'complete' ? 'Completing…' : 'Mark completed'}</span>
                   </Button>
                   <Button
                     variant="secondary"
@@ -192,22 +196,49 @@ export default function StaffDashboardPage() {
                     disabled={Boolean(busy)}
                     onClick={() => run(`skip-${serving.id}`, () => skipTicket(serving.id))}
                   >
-                    Skip
+                    Skip customer
                   </Button>
                 </div>
-              )}
-            </section>
+              </section>
+            ) : (
+              <section className="card hero-card card--idle">
+                <span className="label">Now Serving</span>
+                <div>
+                  <p style={{ fontSize: 18, fontWeight: 600 }}>Counter 1 is idle</p>
+                  <p className="subtitle" style={{ marginTop: 4 }}>
+                    Click <strong>Call next</strong> to bring the next waiting customer to the
+                    counter.
+                  </p>
+                </div>
+              </section>
+            )}
 
             <section className="card hero-card">
-              <div className="stack">
-                <span className="label">Next Up</span>
+              <div>
+                <span className="label">Next in Queue</span>
                 {nextUp ? (
-                  <div className="hero-card__ticket">
-                    <span className="title num">#{nextUp.ticket_number}</span>
-                    <span style={{ fontWeight: 500 }}>{nextUp.customer_name}</span>
+                  <div className="next-preview">
+                    <span className="next-preview__badge num">#{nextUp.ticket_number}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <p
+                        style={{
+                          fontWeight: 600,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {nextUp.customer_name}
+                      </p>
+                      <p className="muted num" style={{ fontSize: 12 }}>
+                        Waiting since {formatTime(nextUp.created_at)}
+                      </p>
+                    </div>
                   </div>
                 ) : (
-                  <p className="muted">No one is waiting.</p>
+                  <p className="subtitle" style={{ marginTop: 12 }}>
+                    No customers waiting right now.
+                  </p>
                 )}
               </div>
 
@@ -218,16 +249,14 @@ export default function StaffDashboardPage() {
                 disabled={Boolean(busy) || Boolean(serving) || counts.waiting === 0}
                 onClick={() => run('call-next', () => callNext())}
               >
-                {busy === 'call-next'
-                  ? 'Calling…'
-                  : `Call next · ${counts.waiting} waiting`}
+                {busy === 'call-next' ? 'Calling…' : `Call next · ${counts.waiting} waiting`}
               </Button>
             </section>
           </div>
         )}
 
-        <section className="stack">
-          <div className="search-bar">
+        <section className="table-card">
+          <div className="table-card__header">
             <Tabs tabs={tabs} active={activeTab} onChange={setActiveTab} />
             <div className="search-wrap">
               <span className="search-wrap__icon">
@@ -236,8 +265,8 @@ export default function StaffDashboardPage() {
               <input
                 type="search"
                 className="input"
-                aria-label="Filter tickets by name or number"
-                placeholder="Filter by name or #"
+                aria-label="Search tickets by name or number"
+                placeholder="Search name or #..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -250,44 +279,38 @@ export default function StaffDashboardPage() {
             aria-labelledby={`tab-${activeTab}`}
           >
             {isLoading && !data ? (
-              <div className="list" style={{ padding: 16 }}>
-                <div className="stack">
-                  <Skeleton height={24} />
-                  <Skeleton height={24} />
-                </div>
+              <div style={{ padding: 16 }} className="stack">
+                <Skeleton height={28} />
+                <Skeleton height={28} />
               </div>
             ) : activeList.length === 0 ? (
-              <div className="list">
-                <EmptyState
-                  message={query ? 'No matching tickets.' : emptyMessages[activeTab]}
-                />
-              </div>
+              <EmptyState message={query ? 'No matching tickets.' : emptyMessages[activeTab]} />
             ) : (
-              <>
-                <div className="list">
-                  {activeList.map((ticket) => (
-                    <TicketRow
-                      key={ticket.id}
-                      ticket={ticket}
-                      timeField={activeTab === 'waiting' ? 'created_at' : 'finished_at'}
-                      onSkip={
-                        activeTab === 'waiting'
-                          ? (id) => run(`skip-${id}`, () => skipTicket(id))
-                          : undefined
-                      }
-                      busy={busy}
-                    />
-                  ))}
-                </div>
-                {activeTab !== 'waiting' && counts[activeTab] > rawList.length && (
-                  <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>
-                    Showing the most recent 50.
-                  </p>
-                )}
-              </>
+              <div>
+                {activeList.map((ticket) => (
+                  <TicketRow
+                    key={ticket.id}
+                    ticket={ticket}
+                    timeField={activeTab === 'waiting' ? 'created_at' : 'finished_at'}
+                    timePrefix={activeTab === 'waiting' ? 'Joined ' : 'Finished '}
+                    onSkip={
+                      activeTab === 'waiting'
+                        ? (id) => run(`skip-${id}`, () => skipTicket(id))
+                        : undefined
+                    }
+                    busy={busy}
+                  />
+                ))}
+              </div>
             )}
           </div>
         </section>
+
+        {activeTab !== 'waiting' && counts[activeTab] > rawList.length && (
+          <p className="muted" style={{ fontSize: 13 }}>
+            Showing the most recent 50.
+          </p>
+        )}
       </main>
     </>
   );
