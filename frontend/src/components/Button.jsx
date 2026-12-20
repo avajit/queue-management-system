@@ -26,7 +26,7 @@ export default function Button({
       {...props}
     >
       {loading && <span className="spinner" aria-hidden="true" />}
-      <span>{children}</span>
+      {children}
     </button>
   );
 }

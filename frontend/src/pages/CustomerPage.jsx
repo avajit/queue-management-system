@@ -239,7 +239,8 @@ function TicketView({ id, onReset }) {
 
   async function handleCopyLink() {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      const shareUrl = `${window.location.origin}/?ticket=${encodeURIComponent(id)}`;
+      await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -346,6 +347,12 @@ export default function CustomerPage() {
     return ticketStore.get();
   });
   const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (ticketId && searchParams.get('ticket') !== ticketId) {
+      setSearchParams({ ticket: ticketId }, { replace: true });
+    }
+  }, [ticketId, searchParams, setSearchParams]);
 
   function handleCreated(id) {
     ticketStore.set(id);
