@@ -112,7 +112,7 @@ export default function StaffDashboardPage() {
           </div>
           <div className="topbar__right">
             <LiveDot offline={isReconnecting} />
-            <Link to="/" className="nav-link">
+            <Link to="/" className="nav-link topbar__desktop-link">
               Customer view
             </Link>
             {isAdmin && (
@@ -152,7 +152,9 @@ export default function StaffDashboardPage() {
                 <span className={`dot ${k.dot}`} aria-hidden="true" />
                 <span>{k.label}</span>
               </div>
-              <div className="kpi-tile__value num">{counts[k.key]}</div>
+              <div className="kpi-tile__value num">
+                {isLoading && !data ? <Skeleton height={28} width={40} /> : counts[k.key]}
+              </div>
             </div>
           ))}
         </section>

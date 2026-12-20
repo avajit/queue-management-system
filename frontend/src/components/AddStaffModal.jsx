@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toApiError } from '../api/client';
 import { registerStaff } from '../api/tickets';
 import Button from './Button';
@@ -12,6 +12,16 @@ export default function AddStaffModal({ onClose, onCreated }) {
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [bannerError, setBannerError] = useState('');
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && !submitting) {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, submitting]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -76,12 +86,17 @@ export default function AddStaffModal({ onClose, onCreated }) {
               maxLength={100}
               autoFocus
               aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={fieldErrors.name ? 'new-staff-name-error' : undefined}
               onChange={(e) => {
                 setName(e.target.value);
                 if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: '' }));
               }}
             />
-            {fieldErrors.name && <span className="field-error">{fieldErrors.name}</span>}
+            {fieldErrors.name && (
+              <span id="new-staff-name-error" className="field-error">
+                {fieldErrors.name}
+              </span>
+            )}
           </div>
 
           <div className="field">
@@ -93,12 +108,17 @@ export default function AddStaffModal({ onClose, onCreated }) {
               value={email}
               autoComplete="off"
               aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? 'new-staff-email-error' : undefined}
               onChange={(e) => {
                 setEmail(e.target.value);
                 if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
               }}
             />
-            {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
+            {fieldErrors.email && (
+              <span id="new-staff-email-error" className="field-error">
+                {fieldErrors.email}
+              </span>
+            )}
           </div>
 
           <div className="field">
@@ -110,12 +130,17 @@ export default function AddStaffModal({ onClose, onCreated }) {
               value={password}
               autoComplete="new-password"
               aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={fieldErrors.password ? 'new-staff-password-error' : undefined}
               onChange={(e) => {
                 setPassword(e.target.value);
                 if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
               }}
             />
-            {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
+            {fieldErrors.password && (
+              <span id="new-staff-password-error" className="field-error">
+                {fieldErrors.password}
+              </span>
+            )}
           </div>
 
           <div className="actions" style={{ justifyContent: 'flex-end', marginTop: 8 }}>

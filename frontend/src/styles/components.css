@@ -422,8 +422,10 @@
 }
 
 /* Small screens */
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .topbar__sub { display: none; }
+  .topbar__desktop-link { display: none; }
+  .topbar__right { gap: 8px; }
   .ticket-main { padding: var(--s3); }
   .ticket-foot { padding: 6px var(--s3) var(--s3); }
   .hero-number { font-size: 58px; }

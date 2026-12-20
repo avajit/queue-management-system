@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ticketStore, toApiError } from '../api/client';
 import { createTicket, getTicket } from '../api/tickets';
@@ -218,6 +218,11 @@ function TicketView({ id, onReset }) {
   const [stopped, setStopped] = useState(false);
   const [copied, setCopied] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => clearTimeout(copyTimerRef.current);
+  }, []);
 
   const { data, error, isLoading, isReconnecting } = usePolling(
     async (signal) => {
@@ -242,7 +247,8 @@ function TicketView({ id, onReset }) {
       const shareUrl = `${window.location.origin}/?ticket=${encodeURIComponent(id)}`;
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard may be blocked in insecure contexts
     }
@@ -361,12 +367,15 @@ export default function CustomerPage() {
     setSearchParams({ ticket: id }, { replace: true });
   }
 
-  function handleReset(message = '') {
-    ticketStore.clear();
-    setTicketId(null);
-    setNotice(message);
-    setSearchParams({}, { replace: true });
-  }
+  const handleReset = useCallback(
+    (message = '') => {
+      ticketStore.clear();
+      setTicketId(null);
+      setNotice(message);
+      setSearchParams({}, { replace: true });
+    },
+    [setSearchParams],
+  );
 
   return (
     <div className="page-shell">
