@@ -40,3 +40,8 @@ auth.json
 *.sw?
 .DS_Store
 Thumbs.db
+
+# Local notes
+MASTER.md
+forntend.md
+FRONTEND.md
