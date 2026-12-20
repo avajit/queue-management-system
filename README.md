@@ -36,8 +36,8 @@ php artisan test
 
 ## Staff Login (Seeded Admin)
 - **URL:** `http://localhost:5173/staff/login`
-- **Email:** `staff@example.com`
-- **Password:** `password`
+- **Email:** `admin@gmail.com`
+- **Password:** `Admin@12`
 - *(Seeded with `is_admin = true` so only this admin can register additional staff accounts via the **Add staff** button or `POST /api/staff/register`.)*
 
 ## Endpoints (9)

@@ -15,10 +15,10 @@ class StaffUserSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'staff@example.com'],
+            ['email' => 'admin@gmail.com'],
             [
                 'name' => 'Admin Staff',
-                'password' => 'password',
+                'password' => 'Admin@12',
                 'is_admin' => true,
             ]
         );

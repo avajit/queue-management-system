@@ -18,8 +18,8 @@ class StaffAuthTest extends TestCase
         $this->seed(StaffUserSeeder::class);
 
         $this->postJson('/api/staff/login', [
-            'email' => 'staff@example.com',
-            'password' => 'password',
+            'email' => 'admin@gmail.com',
+            'password' => 'Admin@12',
         ])
             ->assertOk()
             ->assertJsonStructure([
@@ -33,7 +33,7 @@ class StaffAuthTest extends TestCase
         $this->seed(StaffUserSeeder::class);
 
         $wrongPassword = $this->postJson('/api/staff/login', [
-            'email' => 'staff@example.com',
+            'email' => 'admin@gmail.com',
             'password' => 'wrong-password',
         ])->assertUnauthorized();
 
