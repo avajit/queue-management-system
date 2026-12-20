@@ -107,7 +107,7 @@ function SideInfoPanel({ nowServing, isOffline, hasTicket }) {
             </div>
             <div className="side-step">
               <span className="side-step__num">2</span>
-              <span>Keep this page open — your status updates automatically.</span>
+              <span>Your status updates automatically.</span>
             </div>
             <div className="side-step">
               <span className="side-step__num">3</span>
