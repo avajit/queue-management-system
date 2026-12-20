@@ -395,6 +395,9 @@ export default function CustomerPage() {
             </Link>
             <span className="topbar__sub">Service Center · Counter 1</span>
           </div>
+          <Link to="/staff/login" className="nav-link">
+            Staff login
+          </Link>
         </div>
       </header>
 
