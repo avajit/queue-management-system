@@ -88,14 +88,14 @@ function SideInfoPanel({ nowServing, isOffline, hasTicket }) {
                 Now Serving
               </p>
               <p className="display-box__num num">
-                {nowServing !== null && nowServing !== undefined ? `#${nowServing}` : 'Idle'}
+                {nowServing !== null && nowServing !== undefined ? `#${nowServing}` : 'Ready'}
               </p>
             </div>
             {nowServing !== null && nowServing !== undefined ? (
               <StatusPill status="serving" />
             ) : (
               <span className="muted" style={{ fontSize: 12 }}>
-                Counter open
+                No ticket called yet
               </span>
             )}
           </div>
