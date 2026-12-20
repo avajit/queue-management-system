@@ -1,0 +1,38 @@
+:root {
+  /* Surfaces and text */
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+
+  /* Accent (one only) */
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef2ff;
+
+  /* Status colors, used for pills and the serving highlight only */
+  --waiting: #b45309;    --waiting-bg: #fef3c7;
+  --serving: #1d4ed8;    --serving-bg: #dbeafe;
+  --completed: #15803d;  --completed-bg: #dcfce7;
+  --skipped: #475569;    --skipped-bg: #f1f5f9;
+
+  /* Feedback */
+  --danger: #b91c1c;     --danger-bg: #fef2f2;  --danger-border: #fecaca;
+  --info: #1d4ed8;       --info-bg: #eff6ff;    --info-border: #bfdbfe;
+
+  /* Shape and elevation */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.05);
+
+  /* Spacing (8px grid) */
+  --s1: 8px;  --s2: 16px;  --s3: 24px;  --s4: 32px;  --s5: 48px;
+
+  /* Type */
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 180ms;
+}
