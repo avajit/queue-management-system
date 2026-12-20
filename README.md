@@ -39,10 +39,11 @@ php artisan test
 - **Email:** `staff@example.com`
 - **Password:** `password`
 
-## Endpoints (8)
+## Endpoints (9)
 - `POST /api/tickets` — Create a new ticket (public)
 - `GET /api/tickets/{ticket}` — Poll ticket status, `customers_ahead`, and `currently_serving` (public)
 - `POST /api/staff/login` — Staff login (Sanctum token)
+- `POST /api/staff/register` — Register a new staff account (Sanctum — existing staff only)
 - `POST /api/staff/logout` — Staff logout (Sanctum)
 - `GET /api/staff/tickets` — List tickets grouped by status with counts (Sanctum)
 - `POST /api/staff/tickets/call-next` — Call next `waiting` ticket into `serving` (Sanctum)

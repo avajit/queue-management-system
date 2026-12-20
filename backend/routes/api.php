@@ -14,6 +14,7 @@ Route::prefix('staff')->group(function () {
     Route::post('/login', [StaffAuthController::class, 'login'])->middleware('throttle:10,1');
 
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/register', [StaffAuthController::class, 'register']);
         Route::post('/logout', [StaffAuthController::class, 'logout']);
         Route::get('/tickets', [StaffTicketController::class, 'index']);
         Route::post('/tickets/call-next', [StaffTicketController::class, 'callNext']);

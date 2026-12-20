@@ -73,9 +73,58 @@ class StaffAuthTest extends TestCase
     {
         $missingUuid = '00000000-0000-0000-0000-000000000000';
 
+        $this->postJson('/api/staff/register', [
+            'name' => 'New Staff',
+            'email' => 'new@example.com',
+            'password' => 'password123',
+        ])->assertUnauthorized();
         $this->getJson('/api/staff/tickets')->assertUnauthorized();
         $this->postJson('/api/staff/tickets/call-next')->assertUnauthorized();
         $this->postJson("/api/staff/tickets/{$missingUuid}/complete")->assertUnauthorized();
         $this->postJson("/api/staff/tickets/{$missingUuid}/skip")->assertUnauthorized();
+    }
+
+    public function test_authenticated_staff_can_register_new_staff_and_validates_input(): void
+    {
+        $staff = User::factory()->create(['email' => 'staff@example.com']);
+        $token = $staff->createToken('staff')->plainTextToken;
+
+        $this->withToken($token)
+            ->postJson('/api/staff/register', [
+                'name' => '  Second Staff  ',
+                'email' => '  STAFF2@EXAMPLE.COM ',
+                'password' => 'password123',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('user.name', 'Second Staff')
+            ->assertJsonPath('user.email', 'staff2@example.com');
+
+        // Duplicate email rejected with 422
+        $this->withToken($token)
+            ->postJson('/api/staff/register', [
+                'name' => 'Dup',
+                'email' => 'staff2@example.com',
+                'password' => 'password123',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
+
+        // Short password rejected with 422
+        $this->withToken($token)
+            ->postJson('/api/staff/register', [
+                'name' => 'Weak',
+                'email' => 'weak@example.com',
+                'password' => 'short',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['password']);
+
+        // Newly registered staff can log in
+        $this->postJson('/api/staff/login', [
+            'email' => 'staff2@example.com',
+            'password' => 'password123',
+        ])
+            ->assertOk()
+            ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email']]);
     }
 }
