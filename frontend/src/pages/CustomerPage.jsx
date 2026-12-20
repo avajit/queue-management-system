@@ -71,7 +71,7 @@ function SideInfoPanel({ nowServing, isOffline, hasTicket }) {
     <aside className="card card--flush">
       <div className="side-panel">
         <div className="card__top">
-          <span className="label">Counter 1 Display</span>
+          <span className="label">{hasTicket ? 'Counter 1 Display' : 'How it works'}</span>
           {hasTicket ? (
             <LiveDot offline={isOffline} />
           ) : (
@@ -103,24 +103,21 @@ function SideInfoPanel({ nowServing, isOffline, hasTicket }) {
           <div className="side-steps">
             <div className="side-step">
               <span className="side-step__num">1</span>
-              <span>Enter your name to receive your sequential queue number.</span>
+              <span>Enter your name to get a queue ticket.</span>
             </div>
             <div className="side-step">
               <span className="side-step__num">2</span>
-              <span>Keep this page open — your position refreshes automatically every 4 seconds.</span>
+              <span>Keep this page open — your status updates automatically.</span>
             </div>
             <div className="side-step">
               <span className="side-step__num">3</span>
-              <span>Head to Counter 1 when your ticket highlights blue.</span>
+              <span>Head to Counter 1 when your ticket turns blue.</span>
             </div>
           </div>
         )}
 
         <div className="side-note">
-          <span>
-            Your ticket link is saved automatically in your browser. Copy or bookmark it to check
-            status anytime without logging in.
-          </span>
+          <span>Keep your ticket link handy to check your status anytime.</span>
         </div>
       </div>
     </aside>
@@ -169,7 +166,7 @@ function TakeTicketForm({ notice, onDismissNotice, onCreated }) {
             Take a queue ticket
           </h1>
           <p className="subtitle" style={{ marginTop: 6 }}>
-            Enter your name below to join the line for Counter 1. No login required.
+            Enter your name below to join the line for Counter 1.
           </p>
         </div>
 
