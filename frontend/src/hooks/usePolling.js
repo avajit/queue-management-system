@@ -16,7 +16,6 @@ export function usePolling(fetcher, { intervalMs = 4000, enabled = true } = {}) 
 
   useEffect(() => {
     if (!enabled) {
-      setIsLoading(false);
       return undefined;
     }
 
@@ -61,5 +60,5 @@ export function usePolling(fetcher, { intervalMs = 4000, enabled = true } = {}) 
 
   const refetch = useCallback(() => runRef.current?.(), []);
 
-  return { data, error, isLoading, isReconnecting, refetch };
+  return { data, error, isLoading: enabled && isLoading, isReconnecting, refetch };
 }
