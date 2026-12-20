@@ -33,16 +33,22 @@ class StaffAuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'is_admin' => (bool) $user->is_admin,
             ],
         ]);
     }
 
     public function register(RegisterStaffRequest $request): JsonResponse
     {
+        if (! $request->user()?->is_admin) {
+            return response()->json(['message' => 'Only admins can register staff.'], 403);
+        }
+
         $user = User::query()->create([
             'name' => $request->validated('name'),
             'email' => $request->validated('email'),
             'password' => $request->validated('password'),
+            'is_admin' => false,
         ]);
 
         return response()->json([
@@ -50,6 +56,7 @@ class StaffAuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'is_admin' => false,
             ],
         ], 201);
     }

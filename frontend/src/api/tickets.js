@@ -13,6 +13,9 @@ export const getTicket = (id, signal) =>
 export const login = (email, password) =>
   client.post('/staff/login', { email, password }).then(unwrap);
 
+export const registerStaff = (name, email, password) =>
+  client.post('/staff/register', { name, email, password }).then(unwrap);
+
 export const logout = () =>
   client.post('/staff/logout').then(unwrap);
 

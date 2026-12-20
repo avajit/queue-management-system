@@ -34,16 +34,17 @@ cd backend
 php artisan test
 ```
 
-## Staff Login
+## Staff Login (Seeded Admin)
 - **URL:** `http://localhost:5173/staff/login`
 - **Email:** `staff@example.com`
 - **Password:** `password`
+- *(Seeded with `is_admin = true` so only this admin can register additional staff accounts via the **Add staff** button or `POST /api/staff/register`.)*
 
 ## Endpoints (9)
 - `POST /api/tickets` — Create a new ticket (public)
 - `GET /api/tickets/{ticket}` — Poll ticket status, `customers_ahead`, and `currently_serving` (public)
 - `POST /api/staff/login` — Staff login (Sanctum token)
-- `POST /api/staff/register` — Register a new staff account (Sanctum — existing staff only)
+- `POST /api/staff/register` — Register a new staff account (Sanctum — **admin only**, returns `403` for non-admin staff)
 - `POST /api/staff/logout` — Staff logout (Sanctum)
 - `GET /api/staff/tickets` — List tickets grouped by status with counts (Sanctum)
 - `POST /api/staff/tickets/call-next` — Call next `waiting` ticket into `serving` (Sanctum)

@@ -17,8 +17,9 @@ class StaffUserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'staff@example.com'],
             [
-                'name' => 'Staff',
+                'name' => 'Admin Staff',
                 'password' => 'password',
+                'is_admin' => true,
             ]
         );
     }

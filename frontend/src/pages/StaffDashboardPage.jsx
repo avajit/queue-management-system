@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { tokenStore, toApiError } from '../api/client';
+import { tokenStore, userStore, toApiError } from '../api/client';
 import { callNext, completeTicket, getStaffTickets, logout, skipTicket } from '../api/tickets';
+import AddStaffModal from '../components/AddStaffModal';
 import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
 import ErrorBanner from '../components/ErrorBanner';
@@ -20,6 +21,9 @@ export default function StaffDashboardPage() {
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(null);
   const [banner, setBanner] = useState(null);
+  const [showAddStaff, setShowAddStaff] = useState(false);
+  const currentUser = userStore.get();
+  const isAdmin = Boolean(currentUser?.is_admin);
 
   const { data, isLoading, isReconnecting, refetch } = usePolling(
     (signal) => getStaffTickets(signal),
@@ -111,6 +115,16 @@ export default function StaffDashboardPage() {
             <Link to="/" className="nav-link">
               Customer view
             </Link>
+            {isAdmin && (
+              <Button
+                variant="secondary"
+                size="small"
+                disabled={Boolean(busy)}
+                onClick={() => setShowAddStaff(true)}
+              >
+                Add staff
+              </Button>
+            )}
             <Button
               variant="secondary"
               size="small"
@@ -312,6 +326,19 @@ export default function StaffDashboardPage() {
           </p>
         )}
       </main>
+
+      {showAddStaff && (
+        <AddStaffModal
+          onClose={() => setShowAddStaff(false)}
+          onCreated={(user) => {
+            setShowAddStaff(false);
+            setBanner({
+              tone: 'info',
+              message: `Staff account created for ${user.name} (${user.email}).`,
+            });
+          }}
+        />
+      )}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { tokenStore, toApiError } from '../api/client';
+import { tokenStore, userStore, toApiError } from '../api/client';
 import { login } from '../api/tickets';
 import Button from '../components/Button';
 import ErrorBanner from '../components/ErrorBanner';
@@ -27,6 +27,7 @@ export default function StaffLoginPage() {
     try {
       const res = await login(email.trim(), password);
       tokenStore.set(res.token);
+      userStore.set(res.user);
       navigate('/staff', { replace: true });
     } catch (err) {
       const apiErr = toApiError(err);

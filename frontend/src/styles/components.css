@@ -401,6 +401,26 @@
 }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(15, 23, 42, 0.45);
+  display: grid;
+  place-items: center;
+  padding: var(--s2);
+}
+.modal {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+  padding: var(--s3);
+}
+
 /* Small screens */
 @media (max-width: 600px) {
   .topbar__sub { display: none; }

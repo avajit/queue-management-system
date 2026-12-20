@@ -84,20 +84,25 @@ class StaffAuthTest extends TestCase
         $this->postJson("/api/staff/tickets/{$missingUuid}/skip")->assertUnauthorized();
     }
 
-    public function test_authenticated_staff_can_register_new_staff_and_validates_input(): void
+    public function test_only_admin_can_register_new_staff_and_validates_input(): void
     {
-        $staff = User::factory()->create(['email' => 'staff@example.com']);
-        $token = $staff->createToken('staff')->plainTextToken;
+        $admin = User::factory()->create([
+            'email' => 'staff@example.com',
+            'is_admin' => true,
+        ]);
+        $token = $admin->createToken('staff')->plainTextToken;
 
         $this->withToken($token)
             ->postJson('/api/staff/register', [
                 'name' => '  Second Staff  ',
                 'email' => '  STAFF2@EXAMPLE.COM ',
                 'password' => 'password123',
+                'is_admin' => true, // must be ignored
             ])
             ->assertCreated()
             ->assertJsonPath('user.name', 'Second Staff')
-            ->assertJsonPath('user.email', 'staff2@example.com');
+            ->assertJsonPath('user.email', 'staff2@example.com')
+            ->assertJsonPath('user.is_admin', false);
 
         // Duplicate email rejected with 422
         $this->withToken($token)
@@ -119,12 +124,25 @@ class StaffAuthTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['password']);
 
-        // Newly registered staff can log in
-        $this->postJson('/api/staff/login', [
+        // Newly registered non-admin staff can log in...
+        $loginResponse = $this->postJson('/api/staff/login', [
             'email' => 'staff2@example.com',
             'password' => 'password123',
         ])
             ->assertOk()
-            ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email']]);
+            ->assertJsonPath('user.is_admin', false)
+            ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'is_admin']]);
+
+        // ...but cannot register another staff account (403 Forbidden)
+        $staffToken = $loginResponse->json('token');
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($staffToken)
+            ->postJson('/api/staff/register', [
+                'name' => 'Unauthorized',
+                'email' => 'unauth@example.com',
+                'password' => 'password123',
+            ])
+            ->assertForbidden();
     }
 }

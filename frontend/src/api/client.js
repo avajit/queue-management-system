@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 const TOKEN_KEY = 'queue.staffToken';
+const USER_KEY = 'queue.staffUser';
 const TICKET_KEY = 'queue.ticketId';
 
 function safeGet(key) {
@@ -30,7 +31,24 @@ function safeRemove(key) {
 export const tokenStore = {
   get: () => safeGet(TOKEN_KEY),
   set: (token) => safeSet(TOKEN_KEY, token),
-  clear: () => safeRemove(TOKEN_KEY),
+  clear: () => {
+    safeRemove(TOKEN_KEY);
+    safeRemove(USER_KEY);
+  },
+};
+
+export const userStore = {
+  get: () => {
+    const raw = safeGet(USER_KEY);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  },
+  set: (user) => safeSet(USER_KEY, JSON.stringify(user)),
+  clear: () => safeRemove(USER_KEY),
 };
 
 export const ticketStore = {
